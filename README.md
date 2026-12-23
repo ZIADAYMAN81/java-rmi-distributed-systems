@@ -12,6 +12,8 @@
 ---
 
 ## 1. Publish–Subscribe Event Notification (RMI)
+![The publisher sends three messages, and each subscriber receives only the topics they ticked](docs/notifications.png)
+
 ```
 PublisherGUI ──publish(topic,msg)──► NotificationServer ──notify()──► SubscriberImpl ──► SubscriberGUI
                                       (RMI registry :1099,            (exported as a remote
@@ -26,8 +28,9 @@ PublisherGUI ──publish(topic,msg)──► NotificationServer ──notify()
 **Run** (from `pubsub-event-notification/`):
 ```bash
 javac -d out shared/*.java server/*.java client/*.java
-java -cp out server.PublisherApp      # starts the registry + server + publisher GUI
-java -cp out client.SubscriberApp     # start one or more subscribers
+java -cp out server.NotificationServer   # the registry and the server: start this first and keep it running
+java -cp out server.PublisherApp         # the publisher window
+java -cp out client.SubscriberApp        # one or more subscriber windows
 ```
 
 **Test** the unreachable-subscriber handling (headless, no GUI):
@@ -37,15 +40,20 @@ java -cp out test.DeadSubscriberTest   # expected: alive=2 dead=1  PASS
 ```
 
 ## 2. Multi-Server Product Search (Sockets)
+![The search window with answers from both servers, and how the coordinator passes requests on](docs/product-search.png)
+
 - `Server1` and `Server2` each hold a product catalogue and listen on their own ports.
 - `CorMiddle` is a coordinator that knows both servers' ports and forwards each request.
-- `ClientGUI`: the user picks a server and searches for a product by name.
+- `ClientGUI`: the user picks a server and searches by product ID.
 
 **Run** (from `multi-server-product-search/src/`):
 ```bash
 javac -d out */*.java
+java -cp out Server1      # each in its own terminal, in this order
+java -cp out Server2
+java -cp out CorMiddle    # the coordinator
+java -cp out ClientGUI
 ```
-Start `Server1`, `Server2`, the coordinator, then the client GUI. See the `main` method in each class for the order.
 
 ## Concepts practised
 Remote interfaces and stubs, `UnicastRemoteObject`, RMI registry, callbacks, client–server sockets, coordinator/middleware patterns, Swing event handling, thread-safe shared state.
